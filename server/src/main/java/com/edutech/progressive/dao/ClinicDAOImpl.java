@@ -44,27 +44,19 @@ public class ClinicDAOImpl implements ClinicDAO {
         return 0;
     }
 
-    // @Override
-    // public Clinic getClinicById(int clinicId) {
-    //     String sql = "select * from clinic where clinic_id=?";
-    //     Patient p = null;
-    //     try(PreparedStatement ps = connection.prepareStatement(sql)){
-    //         ps.setInt(1, patientId);
-    //         ResultSet rs = ps.executeQuery();
-    //         if(rs.next()){
-    //             int id = rs.getInt("patient_id");
-    //             String fname = rs.getString("full_name");
-    //             Date date = rs.getDate("date_of_birth");
-    //             String number = rs.getString("contact_number");
-    //             String email = rs.getString("email");
-    //             String address = rs.getString("address");
-    //             p = new Patient(id,fname,date,number,email,address);
-    //             return p;
-    //         }
-    //     }catch(SQLException e){
-    //         e.printStackTrace();
-    //     }
-    //     return p;
+    @Override
+    public Clinic getClinicById(int clinicId) {
+        String sql = "select * from clinic where clinic_id=?";
+        Clinic  c= null;
+        try(PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1, clinicId);
+            ResultSet rs = ps.executeQuery();
+            
+            
+        }catch(SQLException e){
+            e.printStackTrace();
+        }
+        
 
     }
 
@@ -83,3 +75,4 @@ public class ClinicDAOImpl implements ClinicDAO {
        return new ArrayList<>();
     }
 
+}
