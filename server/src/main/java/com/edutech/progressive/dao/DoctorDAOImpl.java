@@ -79,7 +79,7 @@ public class DoctorDAOImpl implements DoctorDAO {
             ps.setString(3, doctor.getContactNumber());
             ps.setString(4,doctor.getEmail());
             ps.setInt(5, doctor.getYearsOfExperience());
-            ps.setInt(5, doctor.getDoctorId());
+            ps.setInt(6, doctor.getDoctorId());
             ps.executeUpdate();
         }catch(SQLException e){
             e.printStackTrace();

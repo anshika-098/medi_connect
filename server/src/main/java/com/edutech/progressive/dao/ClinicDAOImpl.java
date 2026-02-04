@@ -15,7 +15,7 @@ public class ClinicDAOImpl implements ClinicDAO {
 
     private Connection connection;
     
-    public ClinicDAOImpl(Connection connection) {
+    public ClinicDAOImpl() {
         try{
             connection = DatabaseConnectionManager.getConnection();
         }catch(SQLException e){
@@ -32,6 +32,7 @@ public class ClinicDAOImpl implements ClinicDAO {
             ps.setInt(3, clinic.getDoctorId());
             ps.setString(4, clinic.getContactNumber());
             ps.setInt(5, clinic.getEstablishedYear());
+            ps.executeUpdate();
             ResultSet rs = ps.getGeneratedKeys();
             if(rs.next()){
                 int id = rs.getInt(1);
@@ -41,38 +42,80 @@ public class ClinicDAOImpl implements ClinicDAO {
         }catch(SQLException s){
             s.printStackTrace();
         }
-        return 0;
+        return -1;
     }
 
     @Override
     public Clinic getClinicById(int clinicId) {
         String sql = "select * from clinic where clinic_id=?";
-        Clinic  c= null;
         try(PreparedStatement ps = connection.prepareStatement(sql)){
             ps.setInt(1, clinicId);
             ResultSet rs = ps.executeQuery();
-            
+            if(rs.next()){
+                int id = rs.getInt("clinic_id");
+                String cl = rs.getString("clinic_name");
+                String loc = rs.getString("location");
+                int doc = rs.getInt("doctor_id");
+                String cn = rs.getString("contact_number");
+                int ey = rs.getInt("established_year");
+                Clinic clinic = new Clinic(id,cl,loc,doc,cn,ey);
+                return clinic;
+            }
             
         }catch(SQLException e){
             e.printStackTrace();
-        }
-        
+        }   
+        return null;
 
     }
 
     @Override
     public void updateClinic(Clinic clinic) {
-       
+       String sql = "update clinic set clinic_name=?,location=?,doctor_id=?,contact_number=?,established_year=? where clinic_id=?";
+        try(PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setString(1,clinic.getClinicName());
+            ps.setString(2, clinic.getLocation());
+            ps.setInt(3, clinic.getDoctorId());
+            ps.setString(4, clinic.getContactNumber());
+            ps.setInt(5, clinic.getEstablishedYear());
+            ps.setInt(6, clinic.getClinicId());
+            ps.executeUpdate();
+        }catch(SQLException e){
+            e.printStackTrace();
+        }
     }
 
     @Override
     public void deleteClinic(int clinicId) {
-        
+        String sql = "delete from clinic where clinic_id=?";
+        try(PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1,clinicId);
+            ps.executeUpdate();
+        }catch(SQLException e){
+            e.printStackTrace();
+        }
     }
 
     @Override
     public List<Clinic> getAllClinics() {
-       return new ArrayList<>();
+       List<Clinic> clinics =  new ArrayList<>();
+       String sql = "select * from clinic";
+       try(PreparedStatement ps = connection.prepareStatement(sql)){
+        ResultSet rs = ps.executeQuery();
+        while(rs.next()){
+                int id = rs.getInt("clinic_id");
+                String cl = rs.getString("clinic_name");
+                String loc = rs.getString("location");
+                int doc = rs.getInt("doctor_id");
+                String cn = rs.getString("contact_number");
+                int ey = rs.getInt("established_year");
+                Clinic clinic = new Clinic(id,cl,loc,doc,cn,ey);
+                clinics.add(clinic);
+        }
+       }catch(SQLException e){
+        e.printStackTrace();
+       }
+       return clinics;
     }
 
 }
